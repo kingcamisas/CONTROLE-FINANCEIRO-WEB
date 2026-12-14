@@ -592,6 +592,7 @@ function calcAlertas(){const H=h0(),ym=ymI(H),A=[],dis=new Set(dispensados()),hm
  S.itens.filter(d=>d.tipo==="parcelada").forEach(d=>{const fim=idx(d.inicio)+d.parcelas-1;
   if(fim===H)push({id:"pf"+d.id,tipo:"ok",ico:"flag",t:"Última parcela de “"+d.nome+"” é este mês",x:"A partir de "+NOMES[(H+1)%12].toLowerCase()+" sobram "+rs(d.valor)+" a mais por mês."});
   else if(fim===H+1)push({id:"pn"+d.id,tipo:"ok",ico:"flag",t:"“"+d.nome+"” termina no mês que vem",x:"Faltam 2 parcelas de "+rs(d.valor)+"."})});
+ if(!instalado()&&!dis.has("inst|"+NOV_VER)&&!(function(){try{return localStorage.getItem(KEY+".inst")}catch(e){return 0}})())A.push({id:"inst",tipo:"ac",ico:"phone",t:"Coloque o app na tela inicial",x:"Abre com um toque, em tela cheia, como um aplicativo.",acts:[["sec mini","Mostrar como",{inst:"1"}]],perm:true});
  return A}
 let alTodos=false;
 function alertas(){const box=$("alertas"),A=calcAlertas();box.textContent="";$("alq").textContent=A.length?A.length+(A.length===1?" aviso":" avisos"):"";
@@ -602,7 +603,8 @@ function alertas(){const box=$("alertas"),A=calcAlertas();box.textContent="";$("
  if(A.length>3)box.append(btn("mais",alTodos?"Mostrar menos":"Ver mais "+(A.length-3)+(A.length-3===1?" aviso":" avisos"),{at:"1"}))}
 $("alertas").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.at){alTodos=!alTodos;alertas();return}
- if(b.dataset.dx){dispensar(ymI(h0())+"|"+b.dataset.dx);const n=b.closest(".al");if(anim()){gsap.to(n,{opacity:0,height:0,paddingTop:0,paddingBottom:0,marginTop:-8,duration:.25,ease:"power2.in",onComplete:alertas})}else alertas();return}
+ if(b.dataset.inst){abrirInstalar();return}
+ if(b.dataset.dx){if(b.dataset.dx==="inst"){try{localStorage.setItem(KEY+".inst","1")}catch(x){}}else dispensar(ymI(h0())+"|"+b.dataset.dx);const n=b.closest(".al");if(anim()){gsap.to(n,{opacity:0,height:0,paddingTop:0,paddingBottom:0,marginTop:-8,duration:.25,ease:"power2.in",onComplete:alertas})}else alertas();return}
  if(b.dataset.ga){const p=planoGuardar(h0()).find(x=>x.g.id===b.dataset.ga);if(p&&(p.st==="ok"||p.st==="aperto"))guardarMeta(p.g.id,p.ym,p.st==="ok"?p.falta:p.disp);return}
  if(b.dataset.e){const H=h0();ano=Math.floor(H/12);mes=H%12+1;abrir(b.dataset.e)}});
 
@@ -974,24 +976,69 @@ addEventListener("scroll",()=>$("topo").classList.toggle("rolou",scrollY>4),{pas
 
 /* ===================== novidades (aparece uma vez por versão) ===================== */
 const NOV_VER="2026-12",NOV_KEY=KEY+".novidades";
-const NOVIDADES=[["home","Resumo do mês","Logo no início: quanto sobra (ou falta), quanto entra, quanto sai e quanto falta pagar."],
- ["send","Lançar rápido","Escreva do seu jeito, como “mercado 120 nubank” ou “João me deve 300”, e o app entende."],
- ["bell","Pra ficar de olho","Avisos automáticos: assinaturas, conta lançada duas vezes, fatura vencendo, gasto acima do normal e mais."],
- ["msg","Pergunte","Toque numa pergunta, como “Qual mês vai apertar?”, e veja a resposta na hora."],
- ["card","Cartões do seu jeito","Escolha cor, textura, bandeira, final do cartão e dias de fechamento e vencimento."],
- ["scale","Seu patrimônio","Tudo o que você tem menos o que deve, em um só lugar."],
- ["pal","Temas e organização","10 temas, cores, fonte e tamanho do texto. Mude a ordem dos blocos e as abas da barra em Ajustes."],
- ["plus","Botão + no meio da barra","Tudo o que dá para lançar fica nele. No computador, use a tecla N."]];
+const NOVIDADES=[["home","Resumo do mês","Logo no início: quanto sobra (ou falta), quanto entra, quanto sai e quanto falta pagar.","resumo"],
+ ["send","Lançar rápido","Escreva do seu jeito, como “mercado 120 nubank” ou “João me deve 300”, e o app entende.","lancar"],
+ ["bell","Pra ficar de olho","Avisos automáticos: assinaturas, conta lançada duas vezes, fatura vencendo, gasto acima do normal e mais.","alertas"],
+ ["msg","Pergunte","Toque numa pergunta, como “Qual mês vai apertar?”, e veja a resposta na hora.","perguntas"],
+ ["scale","Seu patrimônio","Tudo o que você tem menos o que deve, em um só lugar.","patrimonio"],
+ ["plus","Botão + no meio da barra","Tudo o que dá para lançar fica nele. No computador, use a tecla N.","add"]];
+const PERSONALIZA=[["pal","Tema e cores","10 temas prontos e cada cor do app","tema"],["card","Seus cartões","Cor, textura, bandeira e final","cartao"],
+ ["type","Fonte e tamanho","Letra maior ou mais legível","fonte"],["layout","Ordem do Início","Mostre só o que importa","blocos"],
+ ["more","Abas da barra","Escolha as 4 de baixo","abas"],["sliders","Nome no topo","Coloque o seu nome","nome"]];
 const novVisto=()=>{try{if(localStorage.getItem(NOV_KEY)===NOV_VER)return true}catch(e){}return!!(S.ui&&S.ui.novidades===NOV_VER)};
 let novSessao=false;
-function abrirNovidades(){const l=$("novl");l.textContent="";NOVIDADES.forEach(([i,t,x])=>{const li=el("li"),a=el("span","nov-i");a.append(ico(i));const w=el("div");w.append(el("b","",t),el("p","",x));li.append(a,w);l.append(li)});
- $("novdepois").hidden=novVisto();$("novok").textContent=novVisto()?"Fechar":"Entendi, não ver novamente";abrirD($("dnov"));
- if(anim())gsap.fromTo("#novl li",{opacity:0,y:10},{opacity:1,y:0,duration:.4,stagger:.05,delay:.1,ease:"power3.out",clearProps:"transform,opacity"})}
+function realcar(id){const b=S.ui.blocos.find(x=>x.id===id);if(b&&!b.on){b.on=true;colSig="";salvar();render()}
+ if(tab!=="inicio")ir("inicio");setTimeout(()=>{const n=document.querySelector('[data-b="'+id+'"]');if(!n)return;n.scrollIntoView({block:"center",behavior:"smooth"});n.classList.remove("realce");void n.offsetWidth;n.classList.add("realce")},240)}
+function verAjuste(alvo){abrirAj();setTimeout(()=>{const d=$("daj");if(alvo==="avc")$("avc").open=true;const n=$(alvo==="fonte"?"ffont":alvo==="nome"?"fnome":"temas");if(n){n.scrollIntoView({block:"center",behavior:"smooth"});const w=n.closest(".f")||n;w.classList.remove("realce");void w.offsetWidth;w.classList.add("realce");if(alvo==="nome")setTimeout(()=>n.focus(),400)}},260)}
+const NOV_ACAO={resumo:()=>realcar("resumo"),lancar:()=>{realcar("lancar");setTimeout(()=>$("qli").focus({preventScroll:true}),700)},alertas:()=>realcar("alertas"),perguntas:()=>realcar("perguntas"),patrimonio:()=>realcar("patrimonio"),
+ add:()=>abrirAdd(),tema:()=>verAjuste("tema"),fonte:()=>verAjuste("fonte"),nome:()=>verAjuste("nome"),blocos:()=>organizar("blocos"),abas:()=>organizar("abas"),
+ cartao:()=>{ir("cartoes");setTimeout(()=>S.cartoes.length?abrirCar(S.cartoes[0].id,"visual"):abrirCar(null,"visual"),260)},inst:()=>abrirInstalar()};
+function abrirNovidades(){const l=$("novl");l.textContent="";
+ NOVIDADES.forEach(([i,t,x,a])=>{const li=el("li"),b=btn("nov-b","",{na:a}),c=el("span","nov-i");c.append(ico(i));const w=el("div");w.append(el("b","",t),el("p","",x));const v=el("span","nov-v","Ver");v.append(ico("r"));b.append(c,w,v);li.append(b);l.append(li)});
+ const p=$("novp");p.textContent="";PERSONALIZA.forEach(([i,t,x,a])=>{const b=btn("nov-t","",{na:a}),c=el("span","nov-i");c.append(ico(i));b.append(c,el("b","",t),el("small","",x));p.append(b)});
+ $("novinst").hidden=instalado();
+ $("novdepois").hidden=novVisto();$("novok").textContent=novVisto()?"Fechar":"Entendi, não ver novamente";abrirD($("dnov"));$("dnov").scrollTop=0;
+ if(anim())gsap.fromTo("#novl li,#novp .nov-t,#novinst",{opacity:0,y:10},{opacity:1,y:0,duration:.4,stagger:.035,delay:.1,ease:"power3.out",clearProps:"transform,opacity"})}
 function novNaoVer(){try{localStorage.setItem(NOV_KEY,NOV_VER)}catch(e){}if(S.ui&&S.ui.novidades!==NOV_VER){S.ui.novidades=NOV_VER;salvar()}fechar($("dnov"))}
 $("novok").onclick=novNaoVer;
 $("novdepois").onclick=$("novx").onclick=()=>{novSessao=true;fechar($("dnov"))};
+$("dnov").addEventListener("click",e=>{const b=e.target.closest("[data-na]");if(!b)return;novSessao=true;const f=NOV_ACAO[b.dataset.na];$("dnov").close();if(f)f()});
+$("novinstb").onclick=()=>{novSessao=true;$("dnov").close();abrirInstalar()};
 $("ajnov").onclick=()=>{$("daj").close();abrirNovidades()};
 function talvezNovidades(){if(novVisto()||novSessao||document.querySelector("dialog[open]"))return;novSessao=true;abrirNovidades()}
+
+/* ===================== tela inicial (instalar como app) ===================== */
+let pedidoInstalar=null;
+const instalado=()=>matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const ehAndroid=()=>/android/i.test(navigator.userAgent);
+const ehSamsung=()=>/samsungbrowser/i.test(navigator.userAgent);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedidoInstalar=e;if($("dinst").open)mostrarPlat(platAtual);alertas()});
+addEventListener("appinstalled",()=>{pedidoInstalar=null;fechar($("dinst"));toast("Pronto: o app está na sua tela inicial.",false);alertas()});
+const II=(k)=>'<svg class="inl-i"><use href="#i-'+k+'"/></svg>';
+const PLAT={
+ ios:{fone:"ios",passos:["Abra este app no <b>Safari</b> (o navegador da bússola azul).","Toque no botão <b>Compartilhar</b> "+II("share")+" na barra de baixo.","Role a lista e toque em <b>Adicionar à Tela de Início</b> "+II("addsq")+".","Confira o nome e toque em <b>Adicionar</b>, no canto de cima."],
+  nota:"No iPad, o botão Compartilhar fica no alto da tela. Se não aparecer “Adicionar à Tela de Início”, toque em “Editar Ações” no fim da lista e ative."},
+ android:{fone:"android",passos:["Abra este app no <b>Chrome</b>.","Toque nos <b>três pontinhos</b> "+II("kebab")+" no canto de cima, à direita.","Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.","Toque em <b>Instalar</b> (ou Adicionar) para confirmar."],
+  nota:"No navegador da Samsung: toque no menu ☰ embaixo, depois em “Adicionar página a” e “Tela inicial”."},
+ pc:{fone:"pc",passos:["Abra este app no <b>Chrome</b> ou no <b>Edge</b>.","Clique no ícone de instalar "+II("install")+" no fim da barra de endereço.","Se não aparecer, abra o menu "+II("kebab")+" e procure <b>Instalar</b> (no Chrome fica em “Transmitir, salvar e compartilhar”).","Clique em <b>Instalar</b>. O app ganha um ícone na área de trabalho e no menu Iniciar."],
+  nota:"No Firefox não dá para instalar: use o Chrome ou o Edge, ou salve nos favoritos."}};
+let platAtual="android";
+function desenharFone(k){const f=$("instfone");f.className="fone f-"+k;f.innerHTML=k==="pc"
+ ?'<div class="fb"><span class="fdots"><i></i><i></i><i></i></span><span class="furl">seu-app.netlify.app</span><span class="falvo">'+II("install")+'</span><span class="fk">'+II("kebab")+'</span></div><div class="fbody"><i></i><i></i><i></i></div>'
+ :k==="ios"?'<div class="ftela"><i></i><i></i><i></i></div><div class="fbar"><span>'+II("l")+'</span><span>'+II("r")+'</span><span class="falvo">'+II("share")+'</span><span>'+II("card")+'</span><span>'+II("more")+'</span></div>'
+ :'<div class="fbar topo"><span class="furl">seu-app.netlify.app</span><span class="falvo">'+II("kebab")+'</span></div><div class="ftela"><i></i><i></i><i></i></div>'}
+function mostrarPlat(k){platAtual=k;const P=PLAT[k];document.querySelectorAll("#instab button").forEach(b=>b.classList.toggle("on",b.dataset.p===k));
+ desenharFone(k);const ol=$("instp");ol.innerHTML="";P.passos.forEach(t=>{const li=el("li");li.innerHTML="<span>"+t+"</span>";ol.append(li)});$("instn").textContent=P.nota;
+ const pode=!!pedidoInstalar&&((k==="android"&&ehAndroid())||(k==="pc"&&!ehAndroid()&&!ehIOS()));$("instok").hidden=!pode;
+ if(anim())gsap.fromTo("#instp li",{opacity:0,x:-6},{opacity:1,x:0,duration:.3,stagger:.06,ease:"power2.out",clearProps:"transform,opacity"})}
+$("instab").addEventListener("click",e=>{const b=e.target.closest("button");if(b)mostrarPlat(b.dataset.p)});
+$("instbtn").onclick=async()=>{if(!pedidoInstalar)return;pedidoInstalar.prompt();try{const r=await pedidoInstalar.userChoice;if(r&&r.outcome==="accepted")pedidoInstalar=null}catch(e){}mostrarPlat(platAtual)};
+function abrirInstalar(){if($("daj").open)$("daj").close();
+ $("instd").textContent=instalado()?"Você já está usando o app pela tela inicial. Use este guia para ensinar outra pessoa.":"Assim o app abre com um toque, em tela cheia, sem precisar digitar o endereço.";
+ mostrarPlat(ehIOS()?"ios":ehAndroid()?"android":"pc");abrirD($("dinst"))}
+$("ajinst").onclick=abrirInstalar;
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 /* ===================== início ===================== */
 migrar();aplicarUI();chipsPerg();segs();render();iniciarNuvem();
