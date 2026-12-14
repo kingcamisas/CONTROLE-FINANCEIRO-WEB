@@ -3,180 +3,400 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Controle de Dívidas</title>
+<meta name="theme-color" content="#F5F5F2">
+<title>Controle Financeiro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonte" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>/* aplica tema salvo antes de desenhar, para não piscar */
+try{var u=JSON.parse(localStorage.getItem("dividas.v1")||"{}").ui;if(u&&u.vars){var r=document.documentElement;for(var k in u.vars)r.style.setProperty(k,u.vars[k]);r.dataset.escuro=u.escuro?"1":"";if(u.tam)r.dataset.tam=u.tam}}catch(e){}</script>
 </head>
 <body>
-<header><div class="ttl"><h1>Controle de dívidas</h1><button id="st" class="stl" type="button" aria-label="Abrir conta e salvamento"></button></div>
-<div class="bar">
- <button id="conta" class="ghost hb" type="button" aria-label="Conta e salvamento na nuvem" title="Conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
- <button id="bk" class="ghost hb" type="button" aria-label="Backup e importação" title="Backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
- <button id="tema" class="ghost hb" type="button" aria-label="Alternar tema" title="Tema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v7M9.7 10v7M14.3 10v7M19 10v7M3 20h18"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></symbol>
+ <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20v-4M3 20h18"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M4 14h3l3.5 2.5H15a1.5 1.5 0 0 0 0-3h-3.5"/><path d="M7 14V20M7 18.5h8.5l4.5-4.5a1.5 1.5 0 0 0-2.2-2L15 14.5"/><circle cx="14" cy="6.5" r="2.5"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.6 3.9-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-l" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
+ <symbol id="i-r" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+ <symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+ <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.1 9.5 6.1a17 17 0 0 1-2.6 3.3M6.3 7.3A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.4-1.2M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4"/></symbol>
+ <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19M16 3l3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5M8 21l-3-3 3-3"/></symbol>
+ <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+ <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M5 11a6 5 0 0 1 11-2.5h2.5L18 11l2 1v3h-2l-1.5 2.5V20h-3v-1.5h-3V20h-3v-2.5A5 5 0 0 1 5 11z"/><path d="M3 9.5c0 1.5 1 2 2 2"/><circle cx="15" cy="11" r=".6"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4z"/></symbol>
+ <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-drag" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/></symbol>
+ <symbol id="i-pal" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.7-.8 1.7-1.6 0-1-.8-1.4-.8-2.3 0-1 .8-1.6 1.8-1.6H17a3.5 3.5 0 0 0 3.5-3.5c0-4.4-3.8-8-8.5-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></symbol>
+ <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+ <symbol id="i-layout" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="6" height="7" rx="1.5"/></symbol>
+ <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .6-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18.5z"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
+ <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5.5c0 1.7 3.1 3 7 3s7-1.3 7-3V6.5M5 12v5.5c0 1.7 3.1 3 7 3s7-1.3 7-3V12"/></symbol>
+</svg>
+
+<header id="topo">
+ <button id="st" class="marca" type="button" aria-label="Conta e salvamento">
+  <span class="nomeapp" id="nomeapp" data-nome>Controle Financeiro</span>
+  <span class="sync"><i id="syncdot" data-dot></i><span id="stt" data-stt>Salvo neste aparelho</span></span>
+ </button>
+ <div class="topo-ac">
+  <button id="conta" class="ib" type="button" aria-label="Conta e salvamento na nuvem"><svg><use href="#i-user"/></svg></button>
+  <button id="ajustes" class="ib" type="button" aria-label="Ajustes e aparência"><svg><use href="#i-gear"/></svg></button>
+ </div>
+</header>
+
+<aside id="lado" aria-label="Menu principal">
+ <button class="marca" id="st2" type="button" aria-label="Conta e salvamento">
+  <span class="nomeapp" data-nome>Controle Financeiro</span>
+  <span class="sync"><i data-dot></i><span data-stt>Salvo neste aparelho</span></span>
+ </button>
+ <button class="pri largo" id="ladd" type="button"><svg><use href="#i-plus"/></svg>Lançar<kbd>N</kbd></button>
+ <nav id="lnav" aria-label="Seções"></nav>
+ <div class="lado-pe">
+  <button type="button" id="lconta"><svg><use href="#i-cloud"/></svg>Conta e nuvem</button>
+  <button type="button" id="lajustes"><svg><use href="#i-gear"/></svg>Ajustes e aparência</button>
+ </div>
+</aside>
+
 <main>
+<!-- INÍCIO -->
 <section id="v-inicio" class="view">
- <div id="alg" class="alg rv"></div>
- <div id="alr" class="alr rv" hidden></div>
- <div class="top rv"><div class="year"><button id="ant" aria-label="Ano anterior">‹</button><span id="ano"></span><button id="prox" aria-label="Próximo ano">›</button></div>
-  <div class="renda"><input id="rnome" maxlength="40" placeholder="Nome da renda (ex.: Salário)" aria-label="Nome da renda"><label class="renda">Valor mensal <input id="renda" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label></div></div>
- <section class="sum rv" id="sum"></section>
- <section class="panel rv"><div class="chart"><canvas id="cv" aria-label="Gráfico de dívidas por mês" role="img"></canvas></div></section>
- <section class="meses rv" id="meses"></section>
- <section class="panel rv"><div class="ph"><h2 id="mt"></h2><button id="novo" class="pri">Nova dívida</button></div><div id="lista"></div><div class="tot" id="tot"></div></section>
+ <div id="blocos">
+  <section class="bloco" data-b="resumo">
+   <div class="hero">
+    <div class="hero-top">
+     <button class="ib sm" id="mant" type="button" aria-label="Mês anterior"><svg><use href="#i-l"/></svg></button>
+     <h1 id="mt">Dezembro de 2026</h1>
+     <button class="ib sm" id="mprox" type="button" aria-label="Próximo mês"><svg><use href="#i-r"/></svg></button>
+    </div>
+    <p class="hero-k" id="hk">Sobra no mês</p>
+    <p class="hero-v" id="hv"></p>
+    <p class="hero-f" id="hf"></p>
+    <div class="trilho" aria-hidden="true"><i id="hbar"></i></div>
+    <div class="hero-n">
+     <button type="button" class="hn" id="hentra"><small>Entra</small><b id="hn1"></b></button>
+     <div class="hn"><small>Sai</small><b id="hn2"></b></div>
+     <div class="hn"><small>Falta pagar</small><b id="hn3"></b></div>
+    </div>
+    <div id="hacts" class="hero-acts"></div>
+   </div>
+  </section>
+
+  <section class="bloco" data-b="lancar">
+   <form id="ql" class="ql" autocomplete="off">
+    <label for="qli" class="bt">Lançar rápido <kbd class="sopc">/</kbd></label>
+    <div class="ql-in"><input id="qli" placeholder="Ex.: mercado 120 nubank" enterkeyhint="send" aria-describedby="qlh"><button class="pri ic" type="submit" aria-label="Lançar"><svg><use href="#i-send"/></svg></button></div>
+    <div id="qlp" class="ql-p" aria-live="polite"></div>
+    <p id="qlh" class="dica">Escreva do seu jeito: <button type="button" class="exq">celular 2400 em 10x nubank</button> <button type="button" class="exq">aluguel 1350 todo mês</button> <button type="button" class="exq">João me deve 300</button></p>
+   </form>
+  </section>
+
+  <section class="bloco" data-b="alertas">
+   <div class="bh"><h2>Pra ficar de olho</h2><small id="alq"></small></div>
+   <div id="alertas" class="alertas"></div>
+  </section>
+
+  <section class="bloco" data-b="perguntas">
+   <div class="bh"><h2>Pergunte</h2></div>
+   <div class="chips" id="pqs"></div>
+   <form id="pqf" class="ql-in pq-in" autocomplete="off"><input id="pqi" placeholder="Ex.: quanto gastei com mercado?" enterkeyhint="search" aria-label="Sua pergunta"><button class="ic" type="submit" aria-label="Perguntar"><svg><use href="#i-send"/></svg></button></form>
+   <div id="pqr" class="resp" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="bloco" data-b="patrimonio">
+   <div class="bh"><h2>Seu patrimônio</h2><button class="lk" type="button" data-ir="contas">Contas</button></div>
+   <div id="patr"></div>
+  </section>
+
+  <section class="bloco" data-b="cartoes">
+   <div class="bh"><h2>Cartões</h2><button class="lk" type="button" data-ir="cartoes">Ver todos</button></div>
+   <div id="hcar" class="carrossel"></div>
+  </section>
+
+  <section class="bloco" data-b="grafico">
+   <div class="bh"><h2>Ano de <span id="ano"></span></h2>
+    <div class="seta"><button id="ant" class="ib sm" type="button" aria-label="Ano anterior"><svg><use href="#i-l"/></svg></button><button id="prox" class="ib sm" type="button" aria-label="Próximo ano"><svg><use href="#i-r"/></svg></button></div></div>
+   <div class="chart"><canvas id="cv" role="img" aria-label="Dívidas por mês no ano"></canvas></div>
+   <div class="meses" id="meses"></div>
+   <div class="anor" id="sum"></div>
+  </section>
+
+  <section class="bloco" data-b="lista">
+   <div class="bh"><h2 id="lt">Contas do mês</h2><button id="novo" class="lk" type="button">Nova conta</button></div>
+   <div id="lista" class="lista"></div>
+   <div class="tot" id="tot"></div>
+  </section>
+ </div>
+ <button type="button" class="organizar" data-org="blocos"><svg><use href="#i-layout"/></svg>Organizar o Início</button>
 </section>
+
+<!-- CONTAS -->
 <section id="v-contas" class="view" hidden>
- <section class="sum cs rv" id="cs"></section>
- <div class="qa rv" role="group" aria-label="Movimentar dinheiro">
-  <button id="dep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Depositar</button>
-  <button id="ret"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Retirar</button>
-  <button id="trf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>Transferir</button>
+ <div class="pt"><h1>Contas</h1><button class="lk" type="button" data-org="contas">Organizar</button></div>
+ <div id="cs" class="destaque"></div>
+ <div class="qa" role="group" aria-label="Movimentar dinheiro">
+  <button id="dep" type="button"><svg><use href="#i-in"/></svg>Depositar</button>
+  <button id="ret" type="button"><svg><use href="#i-out"/></svg>Retirar</button>
+  <button id="trf" type="button"><svg><use href="#i-swap"/></svg>Transferir</button>
  </div>
  <div id="lc">
-  <section class="panel rv"><div class="sec"><h2>Bancos e cofrinhos</h2><div class="adds"><button id="nb" class="mini">Novo banco</button><button id="nk" class="mini">Novo cofrinho</button></div></div><div id="lca"></div></section>
-  <section class="panel rv"><div class="sec"><h2>Rendimento (CDI)</h2></div>
-   <div class="cdir"><label>CDI hoje, em % ao ano<input id="cdi" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="cdibc" type="button">Buscar no Banco Central</button></div>
-   <small class="small" id="cdim">Referência de nov/2026: 13,65% ao ano. Em cada banco ou cofrinho, informe quantos % do CDI ele rende (ex.: 100) para ver quanto rende por mês.</small></section>
-  <section class="panel rv"><div class="sec"><h2>Movimentos</h2></div><div id="lcm"></div></section>
-  <section class="panel rv"><div class="sec"><h2>Entradas extras</h2><button id="nent" class="mini">Nova entrada</button></div><small class="small">Valores além da renda mensal.</small><div id="lce"></div></section>
+  <section class="bloco"><div class="bh"><h2>Bancos e cofrinhos</h2></div><div id="lca"></div>
+   <div class="duplo"><button id="nb" type="button" class="sec"><svg><use href="#i-plus"/></svg>Banco</button><button id="nk" type="button" class="sec"><svg><use href="#i-plus"/></svg>Cofrinho</button></div></section>
+  <section class="bloco"><div class="bh"><h2>Renda e entradas</h2><button id="nent" class="lk" type="button">Nova entrada</button></div>
+   <button type="button" class="linha-renda" id="lrenda"></button>
+   <div id="lce"></div></section>
+  <section class="bloco"><details class="dobra"><summary><span><b>Rendimento (CDI)</b><small id="cdis"></small></span><svg><use href="#i-down"/></svg></summary>
+   <div class="cdir"><label class="f">CDI hoje, em % ao ano<input id="cdi" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="cdibc" type="button" class="sec">Buscar no Banco Central</button></div>
+   <p class="dica" id="cdim">Em cada banco ou cofrinho, informe quantos % do CDI ele rende (ex.: 100) para ver quanto rende por mês.</p></details></section>
+  <section class="bloco"><div class="bh"><h2>Movimentos</h2></div><div id="lcm"></div></section>
  </div>
 </section>
+
+<!-- CARTÕES -->
 <section id="v-cartoes" class="view" hidden>
- <section class="sum rv" id="csm"></section>
- <section class="panel rv"><div class="ph"><h2>Meus cartões</h2><button class="pri" id="ncar">Novo cartão</button></div><small class="small">O que você deve é a soma das parcelas em aberto, do mês atual em diante, das dívidas ligadas ao cartão. Marque as parcelas como pagas para liberar o limite.</small><div id="lcar"></div></section>
+ <div class="pt"><h1>Cartões</h1><button class="lk" type="button" data-org="cartoes">Organizar</button></div>
+ <div id="csm" class="destaque"></div>
+ <div id="lcar" class="pilha"></div>
+ <button class="sec largo" id="ncar" type="button"><svg><use href="#i-plus"/></svg>Novo cartão</button>
+ <p class="dica">O que você deve no cartão é a soma das parcelas em aberto, deste mês em diante, das dívidas ligadas a ele. Marque as parcelas como pagas para liberar o limite.</p>
 </section>
+
+<!-- RECEBER -->
 <section id="v-receber" class="view" hidden>
- <section class="sum rv" id="rsm"></section>
- <section class="panel rv"><div class="ph"><h2>Contas a receber</h2><button class="pri" id="nrec">Nova conta a receber</button></div><div id="lrec"></div></section>
+ <div class="pt"><h1>A receber</h1></div>
+ <div id="rsm" class="destaque"></div>
+ <section class="bloco"><div class="bh"><h2>Quem está te devendo</h2><button class="lk" id="nrec" type="button">Nova</button></div><div id="lrec" class="lista"></div></section>
 </section>
+
+<!-- METAS -->
 <section id="v-metas" class="view" hidden>
- <section class="panel rv"><div class="ph"><h2>Guardar dinheiro</h2><button id="ngu" class="pri">Nova meta de guardar</button></div><small class="small">Diga quanto pretende guardar por mês, mais ou menos. Quando a sobra do mês permitir, o app avisa na tela Início e você guarda com um toque.</small><div id="lgu"></div></section>
- <section class="panel rv"><div class="ph"><h2>Compras planejadas</h2><button id="nmeta">Nova compra</button></div><small class="small">Cada compra é analisada sozinha: o mesmo saldo pode aparecer em mais de uma.</small><div id="lm"></div></section>
+ <div class="pt"><h1>Metas</h1></div>
+ <section class="bloco"><div class="bh"><h2>Guardar dinheiro</h2><button id="ngu" class="lk" type="button">Nova meta</button></div>
+  <p class="dica">Diga quanto pretende guardar por mês. Quando a sobra do mês permitir, o app avisa no Início e você guarda com um toque.</p><div id="lgu"></div></section>
+ <section class="bloco"><div class="bh"><h2>Compras planejadas</h2><button id="nmeta" class="lk" type="button">Nova compra</button></div>
+  <p class="dica">O app procura o melhor mês para começar a pagar, sem apertar o orçamento.</p><div id="lm"></div></section>
 </section>
+
+<!-- RELATÓRIOS -->
 <section id="v-rel" class="view" hidden>
- <section class="panel rv"><div class="fl"><label>Período<select id="rper"></select></label><label>Categoria<select id="rcat"></select></label></div></section>
- <section class="sum rv" id="rsum"></section>
- <section class="panel rv"><h2>Gastos por categoria</h2><div class="chart sm"><canvas id="cc" role="img" aria-label="Gastos por categoria"></canvas></div><div id="rtab"></div></section>
- <section class="panel rv"><h2>Mês a mês por categoria</h2><div class="chart"><canvas id="cs2" role="img" aria-label="Mês a mês por categoria"></canvas></div></section>
- <section class="panel rv"><h2>Entradas e a receber × dívidas</h2><div class="chart"><canvas id="cf" role="img" aria-label="Fluxo mensal"></canvas></div></section>
- <section class="panel rv"><h2>Cartões e contas a receber</h2><div id="rmix"></div></section>
- <section class="panel rv"><h2>Exportar relatório</h2><small class="small">O relatório segue o período e a categoria escolhidos acima.</small><div class="acts" style="justify-content:flex-start"><button class="pri" id="xpdf">Baixar PDF</button><button id="xtxt">Baixar TXT</button><button id="xcp">Copiar texto</button></div><small id="xmsg" role="status"></small></section>
+ <div class="pt"><h1>Relatórios</h1></div>
+ <div class="fl"><label class="f">Período<select id="rper"></select></label><label class="f">Categoria<select id="rcat"></select></label></div>
+ <div class="destaque" id="rsum"></div>
+ <section class="bloco"><div class="bh"><h2>Para onde vai o dinheiro</h2></div><div id="rtab"></div><div class="chart sm"><canvas id="cc" role="img" aria-label="Gastos por categoria"></canvas></div></section>
+ <section class="bloco"><div class="bh"><h2>Mês a mês por categoria</h2></div><div class="chart"><canvas id="cs2" role="img" aria-label="Mês a mês por categoria"></canvas></div></section>
+ <section class="bloco"><div class="bh"><h2>Entra × sai</h2></div><div class="chart"><canvas id="cf" role="img" aria-label="Entradas e dívidas por mês"></canvas></div></section>
+ <section class="bloco"><div class="bh"><h2>Cartões e contas a receber</h2></div><div id="rmix"></div></section>
+ <section class="bloco"><div class="bh"><h2>Exportar</h2></div><p class="dica">Segue o período e a categoria escolhidos acima.</p>
+  <div class="duplo tres"><button class="pri" id="xpdf" type="button">PDF</button><button class="sec" id="xtxt" type="button">TXT</button><button class="sec" id="xcp" type="button">Copiar</button></div><small id="xmsg" role="status"></small></section>
 </section>
 </main>
-<nav id="nav" aria-label="Seções">
-<button data-t="inicio" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
-<button data-t="contas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><span>Contas</span></button>
-<button data-t="cartoes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Cartões</span></button>
-<button data-t="receber"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 13l4 4 4-4"/></svg><span>Receber</span></button>
-<button data-t="metas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Metas</span></button>
-<button data-t="rel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Relatórios</span></button>
-</nav>
-<button id="fab" class="pri" aria-label="Adicionar">+</button>
 
-<dialog id="dlg">
- <form id="fm" method="dialog">
-  <h2 id="dt">Nova dívida</h2>
-  <label class="f">Nome<input id="fn" required maxlength="60"></label>
-  <label class="f">Valor (R$)<input id="fv" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
-  <label class="f">Categoria<span class="inl"><select id="fcat"></select><button type="button" id="ncat" aria-label="Nova categoria">+</button></span></label>
- <label class="f">Cartão (opcional)<select id="fcar"></select></label>
- <label class="f">Tipo<select id="ft"><option value="fixa">Fixa (todo mês)</option><option value="parcelada">Parcelada</option><option value="unica">Única (um mês só)</option></select></label>
-  <label class="f"><span id="li">Começa em</span><input id="fi" type="month" required></label>
-  <label class="f" id="wf"><span id="lf">Termina em (opcional)</span><input id="ff" type="month"></label>
-  <label class="f" id="wp" hidden>Número de parcelas<input id="fp" type="number" min="1" max="360" value="2"></label>
-  <p id="rs" style="color:var(--mu);margin:0" hidden></p>
-  <p id="ok" style="color:var(--ok);margin:10px 0 0" hidden></p>
-  <div class="acts"><button type="button" id="cx">Fechar</button><button type="button" id="mais">Salvar e adicionar outra</button><button class="pri" type="submit">Salvar</button></div>
- </form>
-</dialog>
+<nav id="nav" aria-label="Seções"></nav>
 
-<dialog id="dacc"><form id="facc" method="dialog">
- <h2>Salvar na nuvem</h2>
- <div id="acoff" hidden><p class="small" style="margin:8px 0">A nuvem ainda não está configurada neste site. Siga o passo a passo do arquivo LEIA-ME-NUVEM.md e preencha o firebase-config.js. Até lá, seus dados ficam salvos só neste aparelho.</p></div>
+<!-- ======= JANELAS ======= -->
+<dialog id="dadd" class="sheet"><div class="sh"><h2>O que você quer lançar?</h2><button class="ib fx" type="button" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <div class="addg" id="addg"></div></dialog>
+
+<dialog id="dmais" class="sheet"><div class="sh"><h2>Mais</h2><button class="ib fx" type="button" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <div class="menu" id="mmenu"></div></dialog>
+
+<dialog id="dlg" class="sheet"><form id="fm" method="dialog">
+ <div class="sh"><h2 id="dt">Nova dívida</h2><button class="ib fx" type="button" id="cx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <label class="f">Nome<input id="fn" required maxlength="60" placeholder="Ex.: Aluguel, Mercado"></label>
+ <label class="f">Valor por mês (R$)<input id="fv" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="0,00"></label>
+ <label class="f">Como se repete<select id="ft" data-seg><option value="fixa">Todo mês</option><option value="parcelada">Parcelada</option><option value="unica">Só uma vez</option></select></label>
+ <div class="duas"><label class="f"><span id="li">Começa em</span><input id="fi" type="month" required></label>
+ <label class="f" id="wp" hidden>Parcelas<input id="fp" type="number" min="1" max="360" value="2" inputmode="numeric"></label>
+ <label class="f" id="wf"><span id="lf">Termina em (opcional)</span><input id="ff" type="month"></label></div>
+ <p id="rs" class="dica" hidden></p>
+ <div class="duas"><label class="f">Categoria<span class="inl"><select id="fcat"></select><button type="button" id="ncat" class="ib bx" aria-label="Nova categoria"><svg><use href="#i-plus"/></svg></button></span></label>
+ <label class="f">Cartão<select id="fcar"></select></label></div>
+ <p id="ok" class="okmsg" hidden></p>
+ <div class="acts"><button type="button" id="mais" class="sec">Salvar e lançar outra</button><button class="pri" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="drenda" class="sheet"><form id="frenda" method="dialog">
+ <div class="sh"><h2>Sua renda mensal</h2><button class="ib fx" type="button" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <p class="dica">O valor que entra todo mês, como salário. Entradas extras (13º, vendas) ficam em Contas.</p>
+ <label class="f">Nome<input id="rnome" maxlength="40" placeholder="Ex.: Salário"></label>
+ <label class="f">Valor por mês (R$)<input id="renda" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+ <div class="acts"><button class="pri" type="submit">Pronto</button></div>
+</form></dialog>
+
+<dialog id="dacc" class="sheet"><form id="facc" method="dialog">
+ <div class="sh"><h2>Salvar na nuvem</h2><button class="ib fx" type="button" id="accx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <div id="acoff" hidden><p class="dica">A nuvem ainda não está configurada neste site. Siga o LEIA-ME-NUVEM.md e preencha o firebase-config.js. Até lá, seus dados ficam só neste aparelho.</p></div>
  <div id="acout" hidden>
-  <p class="small" style="margin:8px 0">Entre com seu e-mail e tudo o que você fizer é salvo sozinho. Em outro celular ou computador, entre com o mesmo e-mail e seus dados aparecem.</p>
+  <p class="dica">Entre com seu e-mail e tudo o que você fizer é salvo sozinho. Em outro celular ou computador, entre com o mesmo e-mail e seus dados aparecem.</p>
   <label class="f">E-mail<input id="ace" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
   <label class="f">Senha (mínimo 6 caracteres)<input id="acs" type="password" autocomplete="current-password" autocapitalize="none"></label>
-  <div class="acts"><button type="button" id="accr">Criar conta</button><button class="pri" type="submit">Entrar</button></div>
-  <button type="button" id="acfg" class="link">Esqueci a senha</button>
+  <div class="acts"><button type="button" id="accr" class="sec">Criar conta</button><button class="pri" type="submit">Entrar</button></div>
+  <button type="button" id="acfg" class="lk centro">Esqueci a senha</button>
  </div>
  <div id="acin" hidden>
-  <p style="margin:8px 0">Conectado como <b id="acem"></b></p>
-  <p class="small" style="margin:4px 0">Tudo o que você altera é salvo automaticamente na sua conta.</p>
-  <div class="acts"><button type="button" id="acsync">Atualizar agora</button><button type="button" id="acsair">Sair</button></div>
+  <div class="conectado"><svg><use href="#i-cloud"/></svg><div><b id="acem"></b><small>Tudo o que você altera é salvo sozinho na sua conta</small></div></div>
+  <div class="acts"><button type="button" id="acsync" class="sec">Atualizar agora</button><button type="button" id="acsair" class="sec perigo">Sair</button></div>
  </div>
- <p id="acm" role="status" style="color:var(--mu);margin:12px 0 0"></p>
- <div class="acts"><button type="button" id="accx">Fechar</button></div>
+ <p id="acm" role="status" class="dica"></p>
 </form></dialog>
-<dialog id="dbk">
- <h2>Backup e importação</h2>
- <p style="color:var(--mu);margin:6px 0">Copie o texto abaixo para guardar seus dados. Para importar, cole aqui o conteúdo do seu backup ou do antigo dividas.json e clique em Importar.</p>
+
+<dialog id="dbk" class="sheet">
+ <div class="sh"><h2>Backup</h2><button class="ib fx" type="button" id="fc" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <p class="dica">Copie o texto abaixo e guarde em um lugar seguro. Para restaurar, cole aqui o backup (ou o antigo dividas.json) e toque em Importar.</p>
  <textarea id="tx" spellcheck="false"></textarea>
- <input type="file" id="fl" accept=".json,application/json" style="margin-top:8px">
- <div class="acts"><button id="cp">Copiar</button><button class="pri" id="im">Importar</button><button id="fc">Fechar</button></div>
- <p id="msg" style="color:var(--mu);margin:8px 0 0"></p>
+ <label class="arq"><input type="file" id="fl" accept=".json,application/json">Escolher arquivo</label>
+ <div class="acts"><button id="cp" class="sec" type="button">Copiar</button><button class="pri" id="im" type="button">Importar</button></div>
+ <p id="msg" class="dica"></p>
 </dialog>
-<dialog id="dg"><form id="fg" method="dialog"><h2 id="gdt">Nova meta</h2>
+
+<dialog id="dg" class="sheet"><form id="fg" method="dialog">
+ <div class="sh"><h2 id="gdt">Nova compra</h2><button class="ib fx" type="button" id="gcx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
  <label class="f">O que você quer comprar<input id="gn" required maxlength="60" placeholder="Ex.: Moto"></label>
- <label class="f">Como pagar<select id="gm"><option value="parc">Parcelado</option><option value="avista">À vista (de uma vez, no mês da compra)</option></select></label>
+ <label class="f">Como pagar<select id="gm" data-seg><option value="parc">Parcelado</option><option value="avista">À vista</option></select></label>
  <label class="f">Valor total (R$)<input id="gt" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
- <label class="f" id="gwe">Entrada (opcional)<input id="ge" type="number" min="0" step="0.01" inputmode="decimal"></label>
- <label class="f" id="gwp">Parcela que cabe por mês (R$)<input id="gp" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+ <div class="duas"><label class="f" id="gwe">Entrada (opcional)<input id="ge" type="number" min="0" step="0.01" inputmode="decimal"></label>
+ <label class="f" id="gwp">Parcela que cabe (R$)<input id="gp" type="number" min="0.01" step="0.01" inputmode="decimal" required></label></div>
  <label class="f" id="gwj">Juros ao mês, % (opcional)<input id="gj" type="number" min="0" step="0.01" inputmode="decimal"></label>
- <label class="f">Folga mínima que você quer manter no mês (R$)<input id="gg" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
- <p id="gerr" style="color:var(--bad);margin:8px 0 0" hidden></p>
- <div class="acts"><button type="button" id="gcx">Cancelar</button><button class="pri" type="submit">Salvar meta</button></div></form></dialog>
-<dialog id="dgu"><form id="fgu" method="dialog"><h2 id="gudt">Nova meta de guardar</h2>
+ <label class="f">Folga que quer manter no mês (R$)<input id="gg" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
+ <p id="gerr" class="erro" hidden></p>
+ <div class="acts"><button class="pri" type="submit">Salvar</button></div></form></dialog>
+
+<dialog id="dgu" class="sheet"><form id="fgu" method="dialog">
+ <div class="sh"><h2 id="gudt">Nova meta de guardar</h2><button class="ib fx" type="button" id="gucx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
  <label class="f">Nome<input id="gun" required maxlength="60" placeholder="Ex.: Reserva de emergência"></label>
- <label class="f">Quanto guardar por mês, mais ou menos (R$)<input id="guv" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
- <label class="f">Guardar em qual cofrinho?<select id="guc"></select></label>
- <label class="f">Valor que quer juntar (opcional)<input id="gua" type="number" min="0" step="0.01" inputmode="decimal"></label>
- <label class="f">Começa em<input id="gui" type="month" required></label>
- <p id="guerr" style="color:var(--bad);margin:8px 0 0" hidden></p>
- <div class="acts"><button type="button" id="gucx">Cancelar</button><button class="pri" type="submit">Salvar meta</button></div></form></dialog>
-<dialog id="de"><form id="fe" method="dialog"><h2 id="edt">Nova entrada</h2>
- <label class="f">Nome da entrada<input id="en" required maxlength="60" placeholder="Ex.: 13º salário"></label>
+ <label class="f">Quanto guardar por mês (R$)<input id="guv" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+ <label class="f">Em qual cofrinho<select id="guc"></select></label>
+ <div class="duas"><label class="f">Quer juntar (opcional)<input id="gua" type="number" min="0" step="0.01" inputmode="decimal"></label>
+ <label class="f">Começa em<input id="gui" type="month" required></label></div>
+ <p id="guerr" class="erro" hidden></p>
+ <div class="acts"><button class="pri" type="submit">Salvar</button></div></form></dialog>
+
+<dialog id="de" class="sheet"><form id="fe" method="dialog">
+ <div class="sh"><h2 id="edt">Nova entrada</h2><button class="ib fx" type="button" id="ecx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <label class="f">Nome<input id="en" required maxlength="60" placeholder="Ex.: 13º salário, venda"></label>
  <label class="f">Valor (R$)<input id="ev" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
- <label class="f">Tipo<select id="et"><option value="unica">Única (um mês só)</option><option value="fixa">Todo mês</option></select></label>
- <label class="f"><span id="eli">Mês da entrada</span><input id="ei" type="month" required></label>
- <label class="f" id="ewf" hidden>Termina em (opcional)<input id="ef" type="month"></label>
- <div class="acts"><button type="button" id="ecx">Cancelar</button><button class="pri" type="submit">Salvar</button></div></form></dialog>
-<dialog id="dc"><form id="fmv" method="dialog"><h2 id="cdt">Depositar</h2>
- <label class="f">Tipo<select id="mtp"><option value="dep">Depósito (entra dinheiro)</option><option value="ret">Retirada (sai dinheiro)</option><option value="trf">Transferência entre contas</option></select></label>
+ <label class="f">Como se repete<select id="et" data-seg><option value="unica">Só uma vez</option><option value="fixa">Todo mês</option></select></label>
+ <div class="duas"><label class="f"><span id="eli">Mês da entrada</span><input id="ei" type="month" required></label>
+ <label class="f" id="ewf" hidden>Termina em (opcional)<input id="ef" type="month"></label></div>
+ <div class="acts"><button class="pri" type="submit">Salvar</button></div></form></dialog>
+
+<dialog id="dc" class="sheet"><form id="fmv" method="dialog">
+ <div class="sh"><h2 id="cdt">Depositar</h2><button class="ib fx" type="button" id="ccx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <label class="f">O que fazer<select id="mtp" data-seg><option value="dep">Depositar</option><option value="ret">Retirar</option><option value="trf">Transferir</option></select></label>
  <label class="f"><span id="mcl">Conta</span><select id="mco"></select></label>
  <label class="f" id="mwp" hidden>Para<select id="mpa"></select></label>
- <label class="f">Valor (R$)<input id="mval" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
- <label class="f">Mês<input id="ci" type="month" required></label>
+ <div class="duas"><label class="f">Valor (R$)<input id="mval" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+ <label class="f">Mês<input id="ci" type="month" required></label></div>
  <label class="f">Anotação (opcional)<input id="cn" maxlength="60"></label>
- <p id="cerr" style="color:var(--bad);margin:8px 0 0" hidden></p>
- <div class="acts"><button type="button" id="ccx">Cancelar</button><button class="pri" type="submit">Salvar</button></div></form></dialog>
-<dialog id="dk"><form id="fk" method="dialog"><h2 id="kdt">Novo cofrinho</h2>
- <label class="f">Nome<input id="kn" required maxlength="40" placeholder="Ex.: Nubank, Caixa, Moto, Reserva"></label>
- <label class="f">Tipo<select id="kt"><option value="banco">Banco (dinheiro disponível)</option><option value="cofrinho">Cofrinho</option></select></label>
- <label class="f" id="kwu" hidden>Uso do cofrinho<select id="ku"><option value="juntar">Só para juntar dinheiro (não usar em compras)</option><option value="fluxo">De fluxo (pode usar em compras)</option></select></label>
- <label class="f">Rende quantos % do CDI? (opcional)<input id="kc" type="number" min="0" max="300" step="0.01" inputmode="decimal" placeholder="Ex.: 100"></label>
- <label class="f">Imposto de Renda estimado<select id="ki"><option value="0">Sem imposto (poupança, LCI/LCA ou já descontado)</option><option value="22.5">22,5% (resgate até 180 dias)</option><option value="20">20% (de 181 a 360 dias)</option><option value="17.5">17,5% (de 361 a 720 dias)</option><option value="15">15% (acima de 720 dias)</option></select></label>
- <div class="acts"><button type="button" id="kcx">Cancelar</button><button class="pri" type="submit">Salvar</button></div></form></dialog>
-<dialog id="dcard"><form id="fcard" method="dialog"><h2 id="crt">Novo cartão</h2>
- <label class="f">Nome do cartão<input id="cdn" required maxlength="40" placeholder="Ex.: Nubank, Santander"></label>
- <label class="f">Limite (R$)<input id="cdl" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
- <label class="f">Dia do vencimento da fatura (opcional)<input id="cdv" type="number" min="1" max="31" inputmode="numeric"></label>
- <div class="acts"><button type="button" id="crx">Cancelar</button><button class="pri" type="submit">Salvar</button></div></form></dialog>
-<dialog id="drec"><form id="fr" method="dialog"><h2 id="rct">Nova conta a receber</h2>
+ <p id="cerr" class="erro" hidden></p>
+ <div class="acts"><button class="pri" type="submit">Salvar</button></div></form></dialog>
+
+<dialog id="dk" class="sheet"><form id="fk" method="dialog">
+ <div class="sh"><h2 id="kdt">Novo cofrinho</h2><button class="ib fx" type="button" id="kcx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <label class="f">Nome<input id="kn" required maxlength="40" placeholder="Ex.: Nubank, Caixa, Reserva"></label>
+ <label class="f">Tipo<select id="kt" data-seg><option value="banco">Banco</option><option value="cofrinho">Cofrinho</option></select></label>
+ <label class="f" id="kwu" hidden>Uso do cofrinho<select id="ku"><option value="juntar">Só para juntar (não usar em compras)</option><option value="fluxo">Pode usar em compras</option></select></label>
+ <div class="f"><span>Cor</span><div class="cores" id="kcor"></div></div>
+ <div class="duas"><label class="f">Rende % do CDI<input id="kc" type="number" min="0" max="300" step="0.01" inputmode="decimal" placeholder="Ex.: 100"></label>
+ <label class="f">Imposto de Renda<select id="ki"><option value="0">Sem imposto</option><option value="22.5">22,5% (até 180 dias)</option><option value="20">20% (181 a 360 dias)</option><option value="17.5">17,5% (361 a 720 dias)</option><option value="15">15% (mais de 720 dias)</option></select></label></div>
+ <div class="acts"><button class="pri" type="submit">Salvar</button></div></form></dialog>
+
+<dialog id="dcard" class="sheet alto"><form id="fcard" method="dialog">
+ <div class="sh"><h2 id="crt">Novo cartão</h2><button class="ib fx" type="button" id="crx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <div class="prev" id="cprev"></div>
+ <div class="abas" role="tablist"><button type="button" class="on" data-ca="dados">Dados</button><button type="button" data-ca="visual">Aparência</button></div>
+ <div data-cp="dados">
+  <div class="duas"><label class="f">Nome do cartão<input id="cdn" required maxlength="24" placeholder="Ex.: Nubank"></label>
+  <label class="f">Apelido (opcional)<input id="cdap" maxlength="24" placeholder="Ex.: Cartão da casa"></label></div>
+  <div class="duas"><label class="f">Limite (R$)<input id="cdl" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+  <label class="f">Final do cartão<input id="cdfi" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="1234"></label></div>
+  <div class="duas"><label class="f">Fecha no dia<input id="cdf" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 3"></label>
+  <label class="f">Vence no dia<input id="cdv" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 10"></label></div>
+  <label class="f">Bandeira<select id="cdb" data-seg><option value="">Nenhuma</option><option value="visa">Visa</option><option value="master">Master</option><option value="elo">Elo</option><option value="amex">Amex</option><option value="hiper">Hiper</option></select></label>
+ </div>
+ <div data-cp="visual" hidden>
+  <div class="f"><span>Cores prontas</span><div class="cores" id="cpres"></div></div>
+  <label class="f">Preenchimento<select id="cde" data-seg><option value="solido">Cor única</option><option value="grad">Duas cores</option></select></label>
+  <div class="duas"><label class="f">Cor principal<input type="color" id="cc1" value="#1f2a37"></label><label class="f" id="cw2">Segunda cor<input type="color" id="cc2" value="#475569"></label></div>
+  <div class="f"><span>Textura</span><div class="texs" id="ctex"></div></div>
+ </div>
+ <div class="acts"><button class="pri" type="submit">Salvar cartão</button></div></form></dialog>
+
+<dialog id="drec" class="sheet"><form id="fr" method="dialog">
+ <div class="sh"><h2 id="rct">Nova conta a receber</h2><button class="ib fx" type="button" id="rcx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
  <label class="f">Quem está devendo<input id="rn" required maxlength="60" placeholder="Ex.: João, Loja X"></label>
- <label class="f">Valor (R$)<input id="rv" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
- <label class="f">Data para receber<input id="rd" type="date" required></label>
+ <div class="duas"><label class="f">Valor (R$)<input id="rv" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+ <label class="f">Data para receber<input id="rd" type="date" required></label></div>
  <label class="f">Observação (opcional)<input id="ro" maxlength="80"></label>
- <div class="acts"><button type="button" id="rcx">Cancelar</button><button class="pri" type="submit">Salvar</button></div></form></dialog>
-<dialog id="dcat"><form id="fcatf" method="dialog"><h2>Nova categoria</h2>
+ <div class="acts"><button class="pri" type="submit">Salvar</button></div></form></dialog>
+
+<dialog id="dcat" class="sheet"><form id="fcatf" method="dialog">
+ <div class="sh"><h2>Nova categoria</h2><button class="ib fx" type="button" id="catx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
  <label class="f">Nome da categoria<input id="cnm" required maxlength="30" placeholder="Ex.: Pets"></label>
- <div class="acts"><button type="button" id="catx">Cancelar</button><button class="pri" type="submit">Adicionar</button></div></form></dialog>
-<div id="toast"><span id="tm"></span><button id="un">Desfazer</button></div>
+ <div class="acts"><button class="pri" type="submit">Adicionar</button></div></form></dialog>
+
+<dialog id="daj" class="sheet alto">
+ <div class="sh"><h2>Ajustes</h2><button class="ib fx" type="button" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <h3>Tema</h3>
+ <div class="temas" id="temas"></div>
+ <details class="dobra" id="avc"><summary><span><b>Cores avançadas</b><small>Troque cada cor do app</small></span><svg><use href="#i-down"/></svg></summary>
+  <div class="corgrid" id="corgrid"></div>
+  <button type="button" class="sec largo" id="corres">Voltar às cores do tema</button>
+ </details>
+ <h3>Texto</h3>
+ <label class="f">Fonte<select id="ffont"></select></label>
+ <label class="f">Tamanho do texto<select id="ftam" data-seg><option value="">Normal</option><option value="g">Grande</option><option value="gg">Muito grande</option></select></label>
+ <label class="f">Nome no topo do app<input id="fnome" maxlength="28" placeholder="Controle Financeiro"></label>
+ <h3>Organizar</h3>
+ <div class="menu">
+  <button type="button" data-org="blocos"><svg><use href="#i-layout"/></svg><span>Blocos do Início<small>Ordem e o que aparece</small></span><svg class="ch"><use href="#i-r"/></svg></button>
+  <button type="button" data-org="abas"><svg><use href="#i-more"/></svg><span>Abas da barra<small>Quais 4 ficam embaixo</small></span><svg class="ch"><use href="#i-r"/></svg></button>
+  <button type="button" data-org="cartoes"><svg><use href="#i-card"/></svg><span>Ordem dos cartões</span><svg class="ch"><use href="#i-r"/></svg></button>
+  <button type="button" data-org="contas"><svg><use href="#i-bank"/></svg><span>Ordem das contas</span><svg class="ch"><use href="#i-r"/></svg></button>
+ </div>
+ <h3>Seus dados</h3>
+ <div class="menu">
+  <button type="button" id="ajconta"><svg><use href="#i-cloud"/></svg><span>Conta e nuvem<small id="ajcs">Salvar em outros aparelhos</small></span><svg class="ch"><use href="#i-r"/></svg></button>
+  <button type="button" id="bk"><svg><use href="#i-box"/></svg><span>Backup<small>Copiar ou restaurar seus dados</small></span><svg class="ch"><use href="#i-r"/></svg></button>
+  <button type="button" id="ajnov"><svg><use href="#i-bell"/></svg><span>Novidades<small>O que mudou nesta versão</small></span><svg class="ch"><use href="#i-r"/></svg></button>
+ </div>
+</dialog>
+
+<dialog id="dorg" class="sheet"><div class="sh"><h2 id="orgt">Organizar</h2><button class="ib fx" type="button" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <p class="dica" id="orgd"></p><ol id="orgl" class="org"></ol>
+ <div class="acts"><button class="pri" type="button" data-close>Pronto</button></div></dialog>
+
+<dialog id="dnov" class="sheet nov" aria-labelledby="novt">
+ <div class="sh"><div><p class="nov-k">Novidades</p><h2 id="novt">Seu controle financeiro ficou mais fácil</h2></div><button class="ib fx" type="button" id="novx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+ <ul class="nov-l" id="novl"></ul>
+ <div class="acts nov-a"><button type="button" class="sec" id="novdepois">Ver depois</button><button type="button" class="pri" id="novok">Entendi, não ver novamente</button></div>
+</dialog>
+
+<div id="toast" role="status"><span id="tm"></span><button id="un" type="button">Desfazer</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -184,6 +404,5 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="app.js"></script>
-<script src="firebase-config.js"></script>
 </body>
 </html>
