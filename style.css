@@ -681,3 +681,9 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .falvo{position:relative;color:var(--act)!important;border-radius:50%}
 .falvo::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--ac);animation:alvo 1.6s var(--ease) infinite}
 @keyframes alvo{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.msaldo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--sf2);border:1px solid var(--ln)}
+.msaldo small{display:block;font-size:.75rem}
+.msaldo b{font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.msaldo .sec{background:var(--sf);flex:none}
+#mdest{margin-top:6px}
+#mdest b{color:var(--tx);font-weight:500}

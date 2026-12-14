@@ -305,7 +305,8 @@ function migrar(){S.contas=S.contas||[];S.cofre=S.cofre||[];
  if(!bancos().length)S.contas.unshift({id:BANCO,nome:"Banco",tipo:"banco"});
  if(!S.categorias.includes("Assinaturas"))S.categorias.splice(Math.max(0,S.categorias.length-1),0,"Assinaturas");
  ensureUI()}
-function fillSel(s,sel){s.textContent="";S.contas.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=(c.tipo==="banco"?"Banco · ":"Cofrinho · ")+c.nome;s.append(o)});if(sel)s.value=sel}
+function fillSel(s,sel,menos){const ant=sel||s.value;s.textContent="";S.contas.forEach(c=>{if(c.id===menos)return;const o=document.createElement("option");o.value=c.id;o.textContent=c.nome+(c.tipo==="banco"?"":" (cofrinho)")+" · "+rs(saldoDe(c.id));s.append(o)});
+ if(ant&&[...s.options].some(o=>o.value===ant))s.value=ant}
 let movTodos=false;
 function avatar(c,i){const a=el("span","av");a.style.background=corConta(c,i);if(c.tipo==="banco")a.textContent=(c.nome||"?").trim().slice(0,1).toUpperCase();else a.append(ico("coin"));return a}
 function cofre(){const H=h0(),box=$("cs");box.textContent="";
@@ -353,15 +354,25 @@ const kdel=botaoExcluir($("fk"),()=>{const c=S.contas.find(x=>x.id===kid);if(!c)
  if(c.tipo==="banco"&&bancos().length<2){toast("Mantenha pelo menos um banco.",false);return}
  S.contas=S.contas.filter(x=>x.id!==c.id);fechar($("dk"));salvar();render()});
 function abrirK(id,tipo){kid=id||null;const c=id?S.contas.find(x=>x.id===id):null;$("kdt").textContent=c?"Editar "+c.nome:(tipo==="banco"?"Novo banco":"Novo cofrinho");kdel.hidden=!c;
- $("kn").value=c?c.nome:"";$("kt").value=c?c.tipo:(tipo||"cofrinho");$("kt").disabled=!!c;$("ku").value=c&&c.fluxo?"fluxo":"juntar";$("kc").value=c&&c.pcdi?c.pcdi:"";$("ki").value=c&&c.ir?String(c.ir):"0";
+ $("kn").value=c?c.nome:"";$("kt").value=c?c.tipo:(tipo||"cofrinho");$("kt").disabled=false;$("ku").value=c&&c.fluxo?"fluxo":"juntar";$("kc").value=c&&c.pcdi?c.pcdi:"";$("ki").value=c&&c.ir?String(c.ir):"0";
  kcorSel=c?corConta(c,S.contas.indexOf(c)):CORES_CONTA[S.contas.length%CORES_CONTA.length];swatches($("kcor"),CORES_CONTA,kcorSel,v=>kcorSel=v);kUI();abrirD($("dk"))}
 $("kt").onchange=kUI;$("nk").onclick=()=>abrirK(null,"cofrinho");$("nb").onclick=()=>abrirK(null,"banco");$("kcx").onclick=()=>fechar($("dk"));
-$("fk").onsubmit=e=>{e.preventDefault();const t=$("kt").value,o={nome:$("kn").value.trim(),tipo:t,fluxo:t==="cofrinho"&&$("ku").value==="fluxo",pcdi:parseFloat($("kc").value)||0,ir:parseFloat($("ki").value)||0,cor:kcorSel};
+$("fk").onsubmit=e=>{e.preventDefault();const t=$("kt").value,atual=kid&&S.contas.find(x=>x.id===kid);
+ if(atual&&atual.tipo==="banco"&&t!=="banco"&&bancos().length<2){toast("Mantenha pelo menos um banco. Crie outro banco antes de transformar este em cofrinho.",false);return}
+ if(atual&&atual.tipo!=="banco"&&t==="banco"){const m=S.metas.filter(g=>g.kind==="guardar"&&g.conta===kid);if(m.length){toast("A meta “"+m[0].nome+"” guarda neste cofrinho. Troque o cofrinho da meta antes.",false);return}}
+ const o={nome:$("kn").value.trim(),tipo:t,fluxo:t==="cofrinho"&&$("ku").value==="fluxo",pcdi:parseFloat($("kc").value)||0,ir:parseFloat($("ki").value)||0,cor:kcorSel};
  if(kid)Object.assign(S.contas.find(x=>x.id===kid),o);else S.contas.push(Object.assign({id:uid()},o));fechar($("dk"));salvar();render()};
 let autoYm=null;
-function movUI(){const t=$("mtp").value;$("mwp").hidden=t!=="trf";$("mcl").textContent=t==="trf"?"De":"Conta";$("cdt").textContent=t==="dep"?"Depositar":t==="ret"?"Retirar":"Transferir"}
+function movUI(){const t=$("mtp").value,de=$("mco").value;
+ if(t==="trf"){const p=$("mpa").value;fillSel($("mpa"),p&&p!==de?p:(S.contas.find(c=>c.id!==de)||{}).id,de)}
+ const sd=saldoDe(de),box=$("msaldo");box.hidden=t==="dep";box.textContent="";
+ if(t!=="dep"){const w=el("span");w.append(el("small","","Saldo em "+nomeConta(de)),mEl("b",sd<0.005?"neg":"",sd));box.append(w);
+  const b=btn("sec mini",t==="trf"?"Enviar todo o saldo":"Retirar tudo",{tudo:"1"});b.disabled=sd<0.005;box.append(b)}
+ const ds=$("mdest");ds.hidden=t!=="trf";if(t==="trf"){const p=$("mpa").value;ds.textContent="";ds.append("Saldo atual em "+nomeConta(p)+": ",mEl("b","",saldoDe(p)))}
+$("mwp").hidden=t!=="trf";$("mcl").textContent=t==="trf"?"De":"Conta";$("cdt").textContent=t==="dep"?"Depositar":t==="ret"?"Retirar":"Transferir"}
 function abrirMov(t){autoYm=null;$("mtp").value=t;const a=(bancos()[0]||S.contas[0]).id;fillSel($("mco"),a);fillSel($("mpa"),(S.contas.find(c=>c.id!==a)||S.contas[0]).id);movUI();$("mval").value="";$("cn").value="";$("ci").value=ymStr(hoje.getFullYear(),hoje.getMonth()+1);$("cerr").hidden=true;abrirD($("dc"))}
-$("mtp").onchange=movUI;
+$("mtp").onchange=movUI;$("mco").onchange=movUI;$("mpa").onchange=movUI;
+$("msaldo").addEventListener("click",e=>{const b=e.target.closest("[data-tudo]");if(!b)return;const v=r2(saldoDe($("mco").value));if(v>0){$("mval").value=v.toFixed(2);$("cerr").hidden=true;const n=$("cn");if(!n.value&&$("mtp").value==="trf")n.value="Todo o saldo";$("mval").classList.remove("realce");void $("mval").offsetWidth;$("mval").classList.add("realce")}});
 $("dep").onclick=()=>abrirMov("dep");$("ret").onclick=()=>abrirMov("ret");
 $("trf").onclick=()=>{if(S.contas.length<2){toast("Crie outra conta (banco ou cofrinho) antes de transferir.",false);return}abrirMov("trf")};
 $("ccx").onclick=()=>fechar($("dc"));

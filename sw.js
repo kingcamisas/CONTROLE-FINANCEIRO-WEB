@@ -1,6 +1,6 @@
 // Deixa o app instalável e abrindo mesmo sem internet.
 // Sempre tenta a versão nova da internet primeiro; só usa a cópia guardada se estiver offline.
-const CACHE="financeiro-v1";
+const CACHE="financeiro-v2";
 const BASE=["./","index.html","style.css","app.js","firebase-config.js","manifest.webmanifest","icone-192.png","icone-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});

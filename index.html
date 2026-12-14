@@ -318,7 +318,9 @@ try{var u=JSON.parse(localStorage.getItem("dividas.v1")||"{}").ui;if(u&&u.vars){
  <div class="sh"><h2 id="cdt">Depositar</h2><button class="ib fx" type="button" id="ccx" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
  <label class="f">O que fazer<select id="mtp" data-seg><option value="dep">Depositar</option><option value="ret">Retirar</option><option value="trf">Transferir</option></select></label>
  <label class="f"><span id="mcl">Conta</span><select id="mco"></select></label>
+ <div class="msaldo" id="msaldo" hidden></div>
  <label class="f" id="mwp" hidden>Para<select id="mpa"></select></label>
+ <p class="dica" id="mdest" hidden></p>
  <div class="duas"><label class="f">Valor (R$)<input id="mval" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
  <label class="f">Mês<input id="ci" type="month" required></label></div>
  <label class="f">Anotação (opcional)<input id="cn" maxlength="60"></label>
